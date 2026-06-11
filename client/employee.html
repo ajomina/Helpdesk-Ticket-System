@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Portal — Helpdesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+    }
+
+    .app-main {
+      min-width: 0;
+    }
+
+    .top-header {
+      padding: 0 24px;
+      height: 72px;
+      align-items: center;
+    }
+
+    .header-brand {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.1;
+    }
+
+    .header-brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .header-brand-subtitle {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .content-area {
+      padding: 0;
+    }
+
+    .ticket-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .ticket-toolbar input,
+    .ticket-toolbar select {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font: inherit;
+      color: var(--text);
+      min-width: 180px;
+    }
+
+    .ticket-toolbar input:focus,
+    .ticket-toolbar select:focus {
+      outline: none;
+      border-color: rgba(59,130,196,0.65);
+      box-shadow: 0 0 0 3px rgba(59,130,196,0.12);
+    }
+
+    .tickets-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .tickets-header .panel-subtitle {
+      margin-bottom: 0;
+    }
+
+    .employee-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 18px;
+      padding: 18px 24px 24px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      font-size: 22px;
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    input,
+    textarea,
+    select {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: rgba(59,130,196,0.65);
+      box-shadow: 0 0 0 3px rgba(59,130,196,0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #3b82c4 0%, #2f6fad 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .tickets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 680px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ticket-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .ticket-card:hover {
+      box-shadow: var(--shadow);
+      border-color: rgba(59, 130, 196, 0.2);
+    }
+
+    .ticket-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .ticket-title {
+      font-size: 17px;
+      line-height: 1.25;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .ticket-id {
+      color: var(--text-light);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .ticket-description {
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 14px 0 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .ticket-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ticket-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .ticket-pill.status-badge {
+      margin-left: 0;
+    }
+
+    .ticket-pill.priority-badge,
+    .ticket-pill.category-badge {
+      color: #fff;
+    }
+
+    .ticket-pill.category-badge.software { background: #8b5cf6; }
+    .ticket-pill.category-badge.hardware { background: #f97316; }
+    .ticket-pill.category-badge.network { background: #0ea5e9; }
+    .ticket-pill.category-badge.security { background: #ef4444; }
+    .ticket-pill.category-badge.other { background: #64748b; }
+
+    .ticket-pill.date-badge {
+      margin-left: auto;
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .ticket-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-badge,
+    .priority-badge,
+    .category {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .status-badge.open { background: #ef4444; }
+    .status-badge.in-progress { background: #f97316; }
+    .status-badge.resolved { background: #22c55e; }
+
+    .priority-badge.low { background: #6b7280; }
+    .priority-badge.medium { background: #3b82f6; }
+    .priority-badge.high { background: #f97316; }
+    .priority-badge.critical { background: #ef4444; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 40px 20px;
+      font-size: 15px;
+    }
+
+    .tickets-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .tickets-list::-webkit-scrollbar-track {
+      background: #edf2f7;
+      border-radius: 10px;
+    }
+
+    .tickets-list::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .employee-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-header,
+      .employee-grid {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .ticket-toolbar input,
+      .ticket-toolbar select {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .panel-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-main">
+    <header class="top-header">
+      <div class="header-brand">
+        <div class="header-brand-title">Helpdesk Portal</div>
+        <div class="header-brand-subtitle">Create and track your support tickets</div>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="employee-grid">
+        <section class="panel-card">
+          <h2 class="panel-title">Create a Ticket</h2>
+          <p class="panel-subtitle">Start a request with the details that helpdesk needs to respond quickly.</p>
+          <form id="ticketForm">
+            <input type="text" id="title" placeholder="Ticket Title" required>
+            <textarea id="description" placeholder="Describe your issue..." required></textarea>
+            <input type="text" id="createdBy" placeholder="Your Name" required>
+            <select id="priority">
+              <option value="">Select Priority</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+            <select id="category">
+              <option value="">Select Category</option>
+              <option value="Software">Software</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Network">Network</option>
+              <option value="Security">Security</option>
+            </select>
+            <button type="submit">Create Ticket</button>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <div class="tickets-header">
+            <div>
+              <h2 class="panel-title">My Tickets</h2>
+              <p class="panel-subtitle">Search, filter, and monitor the status of your requests.</p>
+            </div>
+          </div>
+          <div class="ticket-toolbar">
+            <input type="search" id="ticketSearch" placeholder="Search by title, ticket ID, or note...">
+            <select id="ticketStatusFilter">
+              <option value="">All status</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <select id="ticketPriorityFilter">
+              <option value="">All priority</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+          <div id="tickets" class="tickets-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="employee.js"></script>
+</body>
+</html>

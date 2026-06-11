@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket Dashboard — Helpdesk Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- PDF/ZIP libraries for report export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body id="pageBody">
+  <div class="app-shell">
+    <div class="app-main">
+      <header class="top-header">
+        <div class="header-brand">Helpdesk</div>
+        <div class="header-search">
+          <input
+            type="text"
+            id="searchFilter"
+            placeholder="Search tickets by ID, title or description…"
+            oninput="applyFilters()"
+          >
+        </div>
+      </header>
+
+      <div class="content-area">
+        <nav class="page-tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Ticket dashboard</button>
+          <button type="button" class="tab" data-tab="raised" onclick="switchTab('raised')">Ticket raised</button>
+          <button type="button" class="tab" data-tab="received" onclick="switchTab('received')">Ticket received</button>
+          <button type="button" class="tab" data-tab="reports" onclick="switchTab('reports')">Reports</button>
+        </nav>
+
+        <!-- Dashboard tab -->
+        <div id="tab-dashboard" class="tab-panel active">
+          <div class="dashboard-summary">
+            <div class="dashboard-summary-copy">
+              <p class="eyebrow">Dashboard overview</p>
+              <h1>Ticket metrics at a glance</h1>
+              <p>Track volume, resolution, and category trends across the helpdesk queue.</p>
+            </div>
+            <div class="dashboard-summary-chip">
+              <span>Live queue</span>
+              <strong id="kpiOpenCompact">0 open</strong>
+            </div>
+          </div>
+
+          <section class="ops-row">
+            <div class="ops-card">
+              <span class="ops-label">SLA met</span>
+              <strong id="opsSlaMet">0%</strong>
+              <p>Resolved within target time</p>
+            </div>
+            <div class="ops-card">
+              <span class="ops-label">Top category</span>
+              <strong id="opsTopCategory">—</strong>
+              <p id="opsTopCategoryMeta">No category data yet</p>
+            </div>
+            <div class="ops-card">
+              <span class="ops-label">Last activity</span>
+              <strong id="opsLastActivity">—</strong>
+              <p id="opsLastActivityMeta">Waiting for updates</p>
+            </div>
+          </section>
+
+          <section class="kpi-row">
+            <div class="kpi-card">
+              <canvas class="kpi-spark" id="spark0"></canvas>
+              <p class="kpi-value" id="kpiAvgResponse">—</p>
+              <p class="kpi-label">Avg. resolution time (last 30 days)</p>
+            </div>
+            <div class="kpi-card">
+              <canvas class="kpi-spark" id="spark1"></canvas>
+              <p class="kpi-value" id="kpiClosedToday">0</p>
+              <p class="kpi-label">Tickets closed today</p>
+            </div>
+            <div class="kpi-card">
+              <canvas class="kpi-spark" id="spark2"></canvas>
+              <p class="kpi-value" id="kpiOpen">0</p>
+              <p class="kpi-label">Open tickets</p>
+            </div>
+            <div class="kpi-card">
+              <canvas class="kpi-spark" id="spark3"></canvas>
+              <p class="kpi-value" id="kpiProgress">0</p>
+              <p class="kpi-label">In progress</p>
+            </div>
+            <div class="kpi-card">
+              <canvas class="kpi-spark" id="spark4"></canvas>
+              <p class="kpi-value" id="kpiTotal">0</p>
+              <p class="kpi-label">Total tickets</p>
+            </div>
+            <div class="kpi-card">
+              <canvas class="kpi-spark" id="spark5"></canvas>
+              <p class="kpi-value" id="kpiRaisedToday">0</p>
+              <p class="kpi-label">Tickets raised today</p>
+            </div>
+          </section>
+
+          <section class="dashboard-focus-grid">
+            <div class="chart-card dashboard-focus-card">
+              <div class="chart-card-head">
+                <h3 class="chart-title">Recent activity</h3>
+                <span class="chart-kicker">Latest tickets and status changes</span>
+              </div>
+              <div id="recentActivityList" class="recent-activity-list"></div>
+            </div>
+            <div class="chart-card dashboard-focus-card">
+              <div class="chart-card-head">
+                <h3 class="chart-title">Priority mix</h3>
+                <span class="chart-kicker">How your queue is distributed</span>
+              </div>
+              <div class="priority-mix-panel">
+                <div class="priority-mix-summary">
+                  <div>
+                    <span class="priority-mix-label">Total tickets</span>
+                    <strong id="priorityMixTotal">0</strong>
+                  </div>
+                  <div>
+                    <span class="priority-mix-label">Largest share</span>
+                    <strong id="priorityMixTop">—</strong>
+                  </div>
+                </div>
+                <div id="priorityMixList" class="priority-mix-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="charts-row">
+            <div class="chart-card chart-card-lg">
+              <div class="chart-card-head">
+                <h3 class="chart-title">Monthly stats - ticket count by category</h3>
+              </div>
+              <div class="chart-insights chart-insights-split">
+                <div>
+                  <span class="chart-insight-label">Total tickets</span>
+                  <strong id="categoryChartTotal">0</strong>
+                </div>
+                <div>
+                  <span class="chart-insight-label">Top category</span>
+                  <strong id="categoryChartTop">—</strong>
+                </div>
+                <div>
+                  <span class="chart-insight-label">Smallest share</span>
+                  <strong id="categoryChartBottom">—</strong>
+                </div>
+                <div>
+                  <span class="chart-insight-label">Active categories</span>
+                  <strong id="categoryChartActive">0</strong>
+                </div>
+              </div>
+              <div class="chart-body chart-body-custom">
+                <div id="categoryBarChart" class="category-leaderboard"></div>
+              </div>
+            </div>
+            <div class="chart-card chart-card-lg">
+              <div class="chart-title-row">
+                <h3 class="chart-title">Monthly stats - ticket trend</h3>
+                <select id="categoryTrendFilter" class="chart-select" onchange="renderMonthlyTrendChart(allTickets)">
+                  <option value="">All categories</option>
+                </select>
+              </div>
+              <div class="chart-insights chart-insights-triple">
+                <div>
+                  <span class="chart-insight-label">Year total</span>
+                  <strong id="trendChartTotal">0</strong>
+                </div>
+                <div>
+                  <span class="chart-insight-label">Peak month</span>
+                  <strong id="trendChartPeak">—</strong>
+                </div>
+                <div>
+                  <span class="chart-insight-label">Monthly avg</span>
+                  <strong id="trendChartAverage">0</strong>
+                </div>
+                <div>
+                  <span class="chart-insight-label">Zero months</span>
+                  <strong id="trendChartZeroMonths">0</strong>
+                </div>
+                <div>
+                  <span class="chart-insight-label">Latest change</span>
+                  <strong id="trendChartChange">—</strong>
+                </div>
+                <div>
+                  <span class="chart-insight-label">Current month</span>
+                  <strong id="trendChartCurrent">0</strong>
+                </div>
+              </div>
+              <div class="chart-body chart-body-custom">
+                <div id="monthlyTrendChart" class="trend-pulse"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="donut-row" id="categoryDonutGrid"></section>
+        </div>
+
+        <!-- Reports tab -->
+        <div id="tab-reports" class="tab-panel">
+          <div class="chart-card">
+            <div class="chart-title-row">
+              <h3 class="chart-title">Reports</h3>
+            </div>
+
+            <div id="reportsSummary" style="margin-bottom:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;"></div>
+
+            <div id="reportsList"></div>
+          </div>
+        </div>
+
+        <!-- Raised / Received tabs -->
+        <div id="tab-raised" class="tab-panel">
+          <div class="table-panel">
+            <div class="table-toolbar">
+              <select id="statusFilter" onchange="applyFilters()">
+                <option value="">All status</option>
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <select id="priorityFilter" onchange="applyFilters()">
+                <option value="">All priority</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+              <select id="sortFilter" onchange="applyFilters()">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+              <input type="date" id="dateFrom" onchange="applyFilters()">
+              <span class="date-separator">to</span>
+              <input type="date" id="dateTo" onchange="applyFilters()">
+              <button type="button" class="btn-outline" onclick="clearAllFilters()">Clear</button>
+              <button type="button" class="btn-outline" onclick="exportToCSV()">Export</button>
+              <select id="bulkStatusSelect">
+                <option value="">Bulk action</option>
+                <option value="Open">Set open</option>
+                <option value="In Progress">Set in progress</option>
+                <option value="Resolved">Set resolved</option>
+              </select>
+              <button type="button" class="btn-primary" onclick="executeBulkAction()">Apply</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-check"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)"></th>
+                    <th>Ticket ID</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Category</th>
+                    <th>Employee</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="ticketTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-received" class="tab-panel">
+          <p class="tab-hint">Showing open and in-progress tickets assigned to the helpdesk queue.</p>
+          <div class="table-panel">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticket ID</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Category</th>
+                    <th>Employee</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="receivedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="detailModal" class="modal">
+    <div class="modal-content detail-modal">
+      <div class="detail-header">
+        <h2 id="detailTitle"></h2>
+        <button type="button" onclick="closeDetailModal()" class="close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="detail-info">
+        <div class="info-row"><span class="label">Ticket ID</span><span id="detailId"></span></div>
+        <div class="info-row"><span class="label">Status</span><span id="detailStatus"></span></div>
+        <div class="info-row"><span class="label">Priority</span><span id="detailPriority"></span></div>
+        <div class="info-row"><span class="label">Category</span><span id="detailCategory"></span></div>
+        <div class="info-row"><span class="label">Created by</span><span id="detailCreatedBy"></span></div>
+        <div class="info-row full"><span class="label">Description</span><p id="detailDescription"></p></div>
+      </div>
+      <div class="comments-section">
+        <h3>Comments</h3>
+        <div id="commentsList" class="comments-list"></div>
+        <div class="add-comment">
+          <input type="text" id="commentUser" placeholder="Your name">
+          <textarea id="commentText" placeholder="Add a comment…"></textarea>
+          <button type="button" onclick="addCommentToTicket()">Add comment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <span id="totalTickets" class="sr-only">0</span>
+  <span id="openTickets" class="sr-only">0</span>
+  <span id="openTicketsCompact" class="sr-only">0</span>
+  <span id="progressTickets" class="sr-only">0</span>
+  <span id="resolvedTickets" class="sr-only">0</span>
+  <span id="avgResolutionTime" class="sr-only">—</span>
+
+  <script src="admin.js"></script>
+</body>
+</html>

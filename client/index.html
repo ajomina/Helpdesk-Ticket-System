@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helpdesk Ticket System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      /* Use the admin header gradient as a full-page background for consistent branding */
+      background: linear-gradient(180deg, var(--header-bg) 0%, var(--header-bg-dark) 100%);
+      color: #fff;
+    }
+
+    .container { max-width: 760px; width: 100%; }
+
+    .card {
+      background: var(--card-bg);
+      color: var(--text);
+      padding: 48px 40px;
+      border-radius: var(--radius);
+      box-shadow: 0 20px 48px rgba(15,23,42,0.12);
+      text-align: center;
+    }
+
+    h1 { font-size: 28px; margin-bottom: 8px; }
+    .subtitle { color: var(--text-muted); margin-bottom: 28px; }
+
+    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    .btn-admin, .btn-employee {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      color: #fff;
+      text-align: center;
+    }
+
+    .btn-admin { background: linear-gradient(180deg, #3b82c4 0%, #2f6fad 100%); }
+    .btn-employee { background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%); }
+
+    .btn-admin:hover, .btn-employee:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(15,23,42,0.12); }
+
+    @media (max-width: 640px) {
+      .card { padding: 28px 20px; }
+      .buttons { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Helpdesk System</h1>
+      <p class="subtitle">Choose your role to continue</p>
+      
+      <div class="buttons">
+        <a href="admin.html" class="btn-admin">Admin Dashboard</a>
+        <a href="employee.html" class="btn-employee">Employee Portal</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
